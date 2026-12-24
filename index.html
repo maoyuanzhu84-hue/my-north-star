@@ -5298,7 +5298,7 @@ void main() {
   var __replayBtn = document.getElementById('replayBtn');
   if (__replayBtn) __replayBtn.addEventListener('click', function () { lastAct = Date.now() + 4500; }, true);
   var __openAt = 0, __firstCycleAt = 0, __lastRainAt = 0, __lastFwAt = 0, __fwSeq = 0;
-  var __fwNextGap = 0, __fwLastHalf = '';
+  var __fwNextGap = 0, __fwLastHalf = '', __fwLastTree = false;
   var __rainBtn = document.getElementById('quickRainBtn');
   function currentShapeKey() {
     for (var k in shapeBtns) { if (shapeBtns[k] && shapeBtns[k].classList.contains('active')) return k; }
@@ -5330,19 +5330,28 @@ void main() {
         __rainBtn.classList.add('active');
         setTimeout(function () { __rainBtn.classList.remove('active'); }, 2800);
       }
-      // ---- 随机烟花：跟着 BGM 32 秒循环走 ----
-      // 前半段（0~16s）：更密（约 1.5~2.1 秒一发）+ 多彩；后半段（16~32s）：稍缓（约 3.4~4.2 秒一发）+ 玫瑰金为主
-      // 随机约 1/10 概率放一颗玫瑰金心形烟花；前半段每 3 朵偶尔连放第二朵
+      // ---- 随机烟花：跟着 BGM 32 秒循环走；圣诞树形态时再加密一档 ----
+      // 普通形态：前半段约 1.5~2.1 秒一发（多彩），后半段约 3.4~4.2 秒一发（玫瑰金为主）
+      // 圣诞树形态：前半段约 1.0~1.5 秒一发，后半段约 2.0~2.6 秒一发，氛围更足
+      // 随机约 1/10 概率放一颗玫瑰金心形烟花；前半段（或圣诞树形态）每 3 朵连放第二朵
       if (now >= __openAt + 3500) {
         var __ph = bgmPhase();
         var __halfA = __ph < 16.0;
         var __curHalf = __halfA ? 'A' : 'B';
+        var __treeMode = currentShapeKey() === 'tree';
         if (__fwLastHalf !== __curHalf) {
-          // 刚跨过半段：前半段很快来一朵，后半段先留一点空白
-          __fwNextGap = __halfA ? 1200 : 3200;
+          // 刚跨过半段：前半段很快来一朵，后半段先留一点空白（树形态空得更短）
+          __fwNextGap = __halfA ? (__treeMode ? 800 : 1200) : (__treeMode ? 1900 : 3200);
           __fwLastHalf = __curHalf;
         }
-        if (!__fwNextGap) __fwNextGap = __halfA ? 1200 : 3200;
+        if (__treeMode) {
+          // 刚切回圣诞树形态时尽快来一朵
+          if (!__fwLastTree) __fwNextGap = Math.min(__fwNextGap || 900, 900);
+          if (!__fwNextGap) __fwNextGap = 900;
+        } else if (!__fwNextGap) {
+          __fwNextGap = __halfA ? 1200 : 3200;
+        }
+        __fwLastTree = __treeMode;
         if (now - __lastFwAt >= __fwNextGap) {
           __lastFwAt = now;
           __fwSeq++;
@@ -5352,17 +5361,19 @@ void main() {
           if (window.__starTapFireworkAt) window.__starTapFireworkAt(__fx, __fy, __style);
           try {
             window.__starFwLog = window.__starFwLog || [];
-            window.__starFwLog.push({ at: Date.now(), phase: Math.round(__ph * 10) / 10, half: __curHalf, style: __style });
+            window.__starFwLog.push({ at: Date.now(), phase: Math.round(__ph * 10) / 10, half: __curHalf, style: __style, tree: __treeMode });
             if (window.__starFwLog.length > 100) window.__starFwLog.shift();
           } catch (e) {}
-          if (__halfA && __fwSeq % 3 === 0) {
+          if ((__halfA || __treeMode) && __fwSeq % 3 === 0) {
             var __fx2 = (0.08 + Math.random() * 0.84) * window.innerWidth;
             var __fy2 = (0.07 + Math.random() * 0.3) * window.innerHeight;
             setTimeout(function () {
-              if (!document.hidden && !document.getElementById('envCover') && window.__starTapFireworkAt) window.__starTapFireworkAt(__fx2, __fy2, 'rainbow');
+              if (!document.hidden && !document.getElementById('envCover') && window.__starTapFireworkAt) window.__starTapFireworkAt(__fx2, __fy2, __halfA ? 'rainbow' : 'rose');
             }, 340);
           }
-          __fwNextGap = __halfA ? (1500 + Math.random() * 600) : (3400 + Math.random() * 800);
+          __fwNextGap = __treeMode
+            ? (__halfA ? (900 + Math.random() * 500) : (1900 + Math.random() * 700))
+            : (__halfA ? (1500 + Math.random() * 600) : (3400 + Math.random() * 800));
         }
       }
       // ---- 空闲时自动轮换形态：圣诞树 → 璀璨星环 → 散落星云 ----
