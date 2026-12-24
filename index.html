@@ -569,7 +569,9 @@ html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 #envCover.tear .tk-main { transform: translate(-64px, 26px) rotate(-10deg); opacity: 0; }
 .env-hint { font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif; font-size: clamp(13px, 3.6vw, 15px); letter-spacing: .16em; color: #ffd3e6; text-shadow: 0 0 14px rgba(255, 120, 180, .5); animation: envHintPulse 2s ease-in-out infinite; text-align: center; }
 @keyframes envHintPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.env-hint2 { margin-top: -18px; font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif; font-size: clamp(11px, 3.1vw, 12.5px); letter-spacing: .14em; color: #ffc4dd; opacity: .88; text-shadow: 0 0 10px rgba(255, 120, 180, .45); text-align: center; }
 #envCover.flap .env-hint { opacity: 0; transition: opacity .4s; animation: none; }
+#envCover.flap .env-hint2 { opacity: 0; transition: opacity .4s; }
 
   </style>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E" />
@@ -605,6 +607,7 @@ html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       <div class="tk-stub"><div class="tk-stub-in"><span>ADMIT ONE</span><b>✦</b><span class="go">轻触检票</span></div></div>
     </div>
     <div class="env-hint">轻触票根 · 开启你的圣诞旅程</div>
+    <div class="env-hint2">✦ 星海里藏着几个小彩蛋，记得慢慢找 ✦</div>
   </div>
 </div>
 
@@ -966,6 +969,21 @@ html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
               }
             } catch (e) {}
           }, 4200);
+          // 第一条提示消失后，再轻轻提醒一次「页面里藏着彩蛋」（不剧透具体内容）
+          setTimeout(function () {
+            try {
+              var pm = document.getElementById('photoModal');
+              if (pm && !pm.hidden) return;
+              var tt2 = document.getElementById('toast');
+              if (tt2 && !tt2.classList.contains('show')) {
+                tt2.textContent = '✦ 星海角落还藏着几个小彩蛋，慢慢发现';
+                tt2.classList.add('show');
+                setTimeout(function () {
+                  if (tt2.textContent === '✦ 星海角落还藏着几个小彩蛋，慢慢发现') tt2.classList.remove('show');
+                }, 4600);
+              }
+            } catch (e) {}
+          }, 9600);
           setTimeout(function () { cov.classList.add('tear'); }, 560);
           setTimeout(function () { cov.classList.add('open'); }, 1050);
           setTimeout(function () {
