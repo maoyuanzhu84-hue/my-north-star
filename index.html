@@ -5712,8 +5712,7 @@ void main() {
 
   // ============ 12.25 当天限定：首次入场满屏玫瑰金烟花 + 圣诞快乐，小秋 ============
   function isDec25() {
-    // 预览口令：链接后加 ?preview=xmas 可提前看 12.25 限定效果（不影响正常访客）
-    try { var q = String(W.location.search || '') + String(W.location.hash || ''); if (q.indexOf('preview=xmas') >= 0) return true; } catch (e) {}
+    // 仅按手机本地日期判断：12 月 25 日当天全天生效（预览口令已关闭）
     try { var d = new Date(); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; }
   }
   var dec25Done = false;
