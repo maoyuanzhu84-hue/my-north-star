@@ -408,6 +408,17 @@ html, body {
 
 @media (max-width: 480px) { .arc-title-text { font-size: 28px; } #bgmBtn { top: 10px; left: 12px; width: 36px; height: 36px; padding: 0; gap: 0; } #bgmBtn .bgm-txt { display: none; } #bgmBtn .bgm-ico { font-size: 16px; } }
 
+/* ===== iPhone 适配 ===== */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+.nav-btn { -webkit-backdrop-filter: blur(10px); }
+.top-header { top: calc(4px + env(safe-area-inset-top, 0px)); }
+.bottom-bar { bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+.toast { white-space: nowrap; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); max-width: 94vw; }
+#bgmTip { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+#bgmBtn { top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(14px + env(safe-area-inset-left, 0px)); }
+@media (max-width: 480px) { #bgmBtn { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); } }
+
 /* ===== 圣诞专列车票封面 ===== */
 #envCover { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at 50% 35%, #241226 0%, #120a16 48%, #06040a 100%); transition: opacity 0.9s ease, transform 0.9s ease; -webkit-tap-highlight-color: transparent; }
 #envCover.open { opacity: 0; transform: scale(1.06); pointer-events: none; }
@@ -752,6 +763,19 @@ html, body {
             rainB.classList.add('active');
             setTimeout(function () { rainB.classList.remove('active'); }, 3200);
           }
+          // 约 4 秒后弹一条玩法提示（约 4 秒后自动消失），提醒可点空白放烟花 / 点照片看悄悄话
+          setTimeout(function () {
+            try {
+              var tt = document.getElementById('toast');
+              if (tt) {
+                tt.textContent = '✦ 轻点空白处放烟花 · 点照片看悄悄话';
+                tt.classList.add('show');
+                setTimeout(function () {
+                  if (tt.textContent === '✦ 轻点空白处放烟花 · 点照片看悄悄话') tt.classList.remove('show');
+                }, 4200);
+              }
+            } catch (e) {}
+          }, 4200);
           setTimeout(function () { cov.classList.add('tear'); }, 560);
           setTimeout(function () { cov.classList.add('open'); }, 1050);
           setTimeout(function () { if (cov && cov.parentNode) cov.parentNode.removeChild(cov); }, 2150);
@@ -790,8 +814,23 @@ html, body {
   audio.preload = 'auto';
   audio.loop = true;
   audio.volume = VOL;
-  audio.src = src;
-  window.__STARLIGHT_BGM_AUDIO = audio;
+  // iPhone Safari / 微信 对 data: 音频兼容性较差，转成 Blob URL 更稳
+  (function () {
+    try {
+      var ci = src.indexOf(',');
+      if (src.indexOf('data:') === 0 && ci > 0) {
+        var mime = (src.slice(5, ci).match(/^[^;]+/) || ['audio/mpeg'])[0];
+        var bin = atob(src.slice(ci + 1));
+        var bytes = new Uint8Array(bin.length);
+        for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        audio.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        window.__STARLIGHT_BGM_AUDIO = audio;
+        return;
+      }
+    } catch (e) {}
+    audio.src = src;
+    window.__STARLIGHT_BGM_AUDIO = audio;
+  })();
 
   var btn = document.createElement('button');
   btn.id = 'bgmBtn';
