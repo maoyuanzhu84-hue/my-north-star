@@ -5411,11 +5411,29 @@ void main() {
 
   // ============ 表白卡片 ============
   var loveMask = $('loveMask'), loveAnswered = false;
+  var LOVE_KEY = 'xq_love_answer_v1';
+  function loadLoveAnswer() { try { return W.localStorage.getItem(LOVE_KEY) || ''; } catch (e) { return ''; } }
+  function saveLoveAnswer(v) { try { W.localStorage.setItem(LOVE_KEY, v); } catch (e) {} }
+  function applyLoveState(v) {
+    var card = document.querySelector('.love-card');
+    var done = $('loveDone');
+    if (v === 'yes') {
+      loveAnswered = true;
+      if (card) card.classList.add('answered');
+      replyLove('那就说好了 ✦');
+      if (done) done.hidden = false;
+    } else if (v === 'wait') {
+      replyLove('没关系，我等你。这句话一直算数。');
+    }
+  }
   function openLove() {
     if (!loveMask) return;
     loveMask.hidden = false;
     void loveMask.offsetWidth;
     loveMask.classList.add('open');
+    // 恢复她这台手机上之前点过的选择（好呀 / 让我想想）
+    var saved = loadLoveAnswer();
+    if (saved === 'yes' || saved === 'wait') applyLoveState(saved);
   }
   function closeLove() {
     if (!loveMask) return;
@@ -5435,6 +5453,7 @@ void main() {
   }
   function loveCelebrate() {
     loveAnswered = true;
+    saveLoveAnswer('yes');
     var card = document.querySelector('.love-card');
     if (card) card.classList.add('answered');
     replyLove('那就说好了 ✦');
@@ -5451,7 +5470,7 @@ void main() {
   }
   if (loveEntry) loveEntry.addEventListener('click', function (e) { e.stopPropagation(); hidePop(); openLove(); });
   if ($('loveYes')) $('loveYes').addEventListener('click', loveCelebrate);
-  if ($('loveWait')) $('loveWait').addEventListener('click', function () { replyLove('没关系，我等你。这句话一直算数。'); });
+  if ($('loveWait')) $('loveWait').addEventListener('click', function () { saveLoveAnswer('wait'); replyLove('没关系，我等你。这句话一直算数。'); });
   if ($('loveClose')) $('loveClose').addEventListener('click', closeLove);
   if ($('loveDone')) $('loveDone').addEventListener('click', closeLove);
 
@@ -5675,6 +5694,8 @@ void main() {
 
   // ============ 12.25 当天限定：首次入场满屏玫瑰金烟花 + 圣诞快乐，小秋 ============
   function isDec25() {
+    // 预览口令：链接后加 ?preview=xmas 可提前看 12.25 限定效果（不影响正常访客）
+    try { var q = String(W.location.search || '') + String(W.location.hash || ''); if (q.indexOf('preview=xmas') >= 0) return true; } catch (e) {}
     try { var d = new Date(); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; }
   }
   var dec25Done = false;
@@ -5712,6 +5733,7 @@ void main() {
     showPop: showPop,
     dec25Finale: dec25Finale,
     isDec25: isDec25,
+    getLoveAnswer: loadLoveAnswer,
     getViewed: function () { return { count: viewedCount, total: totalPhotos(), letterShown: letterShown }; }
   };
 })();
