@@ -1050,11 +1050,11 @@ html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     /* photos/ 文件夹内嵌的照片 */
     /* 单文件离线版 · 内嵌资源（雪花相框 / 手记便签纸） */
     window.__STARLIGHT_ASSETS = {
-      frame: "./assets/diamond-frame.webp",
-      paper: "./assets/note-paper.webp"
+      frame: "./assets/diamond-frame.webp?v=2",
+      paper: "./assets/note-paper.webp?v=2"
     };
     /* 内嵌背景音乐：Angel Love 副歌片段 */
-    window.__STARLIGHT_BGM = "./assets/bgm-angel-love.mp3";
+    window.__STARLIGHT_BGM = "./assets/bgm-angel-love.mp3?v=2";
     (function () { var imgs = document.querySelectorAll("img[data-asset]"); for (var i = 0; i < imgs.length; i++) { imgs[i].src = window.__STARLIGHT_ASSETS[imgs[i].getAttribute("data-asset")] || ""; } })();
   </script>
   <script>
@@ -5804,7 +5804,7 @@ void main() {
   </script>
   <script>
     /* photos/ 文件夹内嵌的照片（文档末尾异步补上，不拖慢首屏初始化） */
-    window.__STARLIGHT_FOLDER_PHOTOS = [{"filename":"01.jpg","url":"./photos/01.jpg"},{"filename":"02.jpg","url":"./photos/02.jpg"},{"filename":"03.jpg","url":"./photos/03.jpg"},{"filename":"04.jpg","url":"./photos/04.jpg"},{"filename":"05.jpg","url":"./photos/05.jpg"},{"filename":"06.jpg","url":"./photos/06.jpg"},{"filename":"07.jpg","url":"./photos/07.jpg"},{"filename":"08.jpg","url":"./photos/08.jpg"},{"filename":"09.jpg","url":"./photos/09.jpg"},{"filename":"10.jpg","url":"./photos/10.jpg"},{"filename":"11.jpg","url":"./photos/11.jpg"},{"filename":"12.jpg","url":"./photos/12.jpg"},{"filename":"13.jpg","url":"./photos/13.jpg"},{"filename":"14.jpg","url":"./photos/14.jpg"},{"filename":"15.jpg","url":"./photos/15.jpg"},{"filename":"16.jpg","url":"./photos/16.jpg"},{"filename":"17.jpg","url":"./photos/17.jpg"},{"filename":"18.jpg","url":"./photos/18.jpg"},{"filename":"19.jpg","url":"./photos/19.jpg"},{"filename":"20.jpg","url":"./photos/20.jpg"}];
+    window.__STARLIGHT_FOLDER_PHOTOS = [{"filename":"01.jpg","url":"./photos/01.jpg?v=2"},{"filename":"02.jpg","url":"./photos/02.jpg?v=2"},{"filename":"03.jpg","url":"./photos/03.jpg?v=2"},{"filename":"04.jpg","url":"./photos/04.jpg?v=2"},{"filename":"05.jpg","url":"./photos/05.jpg?v=2"},{"filename":"06.jpg","url":"./photos/06.jpg?v=2"},{"filename":"07.jpg","url":"./photos/07.jpg?v=2"},{"filename":"08.jpg","url":"./photos/08.jpg?v=2"},{"filename":"09.jpg","url":"./photos/09.jpg?v=2"},{"filename":"10.jpg","url":"./photos/10.jpg?v=2"},{"filename":"11.jpg","url":"./photos/11.jpg?v=2"},{"filename":"12.jpg","url":"./photos/12.jpg?v=2"},{"filename":"13.jpg","url":"./photos/13.jpg?v=2"},{"filename":"14.jpg","url":"./photos/14.jpg?v=2"},{"filename":"15.jpg","url":"./photos/15.jpg?v=2"},{"filename":"16.jpg","url":"./photos/16.jpg?v=2"},{"filename":"17.jpg","url":"./photos/17.jpg?v=2"},{"filename":"18.jpg","url":"./photos/18.jpg?v=2"},{"filename":"19.jpg","url":"./photos/19.jpg?v=2"},{"filename":"20.jpg","url":"./photos/20.jpg?v=2"}];
   </script>
 
 </body>
