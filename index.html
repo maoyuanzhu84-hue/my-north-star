@@ -5659,6 +5659,36 @@ void main() {
     });
   }
 
+  // ============ 音乐最后 8 秒自动触发与「点三下小秋」同款效果（保留手动连点三下彩蛋） ============
+  var bgmTailInZone = false, bgmTailLastAt = 0;
+  function checkBgmTailSnow() {
+    try {
+      if (document.hidden) return;
+      if ($('envCover')) return;
+      var a = W.__STARLIGHT_BGM_AUDIO;
+      var dur = (a && a.duration && isFinite(a.duration) && a.duration > 10) ? a.duration : 32.1;
+      var ph = W.__starBgmPhase ? W.__starBgmPhase() : -1;
+      if (ph < 0 || !isFinite(ph)) return;
+      var rem = dur - ph;
+      var inTail = rem <= 8.0 && rem >= 0;
+      if (!inTail) {
+        bgmTailInZone = false;
+        return;
+      }
+      if (bgmTailInZone) return;
+      var pm = $('photoModal'), lm = $('loveMask'), l21m = $('letter21'), rtm = $('returnTicket'), xg = $('xmasGreet');
+      if ((pm && !pm.hidden) || (lm && !lm.hidden) || (l21m && !l21m.hidden) || (rtm && !rtm.hidden) || (xg && xg.classList.contains('show'))) {
+        return;
+      }
+      var now = Date.now();
+      if (now < titleLock || now - bgmTailLastAt < 12000) return;
+      bgmTailInZone = true;
+      bgmTailLastAt = now;
+      triggerTitle();
+    } catch (e) {}
+  }
+  setInterval(checkBgmTailSnow, 400);
+
   // ============ 第 21 张照片（翻完 20 张后的隐藏结局） ============
   var viewed = {}, viewedCount = 0, letterShown = false;
   W.__starMarkPhotoViewed = function (id) {
